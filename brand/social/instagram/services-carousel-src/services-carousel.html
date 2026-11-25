@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Webrick services carousel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500&display=block" rel="stylesheet" />
+<style>
+  :root { --ink:#111110; --bone:#f2efe8; --terra:#e4632f; --deep:#b8471c; --P:72px; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; background:#000; }
+  body { width:1080px; }
+  .slide { position:relative; width:1080px; height:1350px; overflow:hidden; font-family:'Geist',sans-serif; display:none; }
+  .slide.on { display:block; }
+  .dark { background-color:var(--ink); color:var(--bone);
+    background-image:linear-gradient(rgba(242,239,232,.075) 1px, transparent 1px), linear-gradient(90deg, rgba(242,239,232,.075) 1px, transparent 1px);
+    background-size:54px 54px; background-position:-1px -1px; }
+  .light { background-color:var(--bone); color:var(--ink);
+    background-image:linear-gradient(rgba(17,17,16,.11) 1px, transparent 1px), linear-gradient(90deg, rgba(17,17,16,.11) 1px, transparent 1px);
+    background-size:54px 54px; background-position:-1px -1px; }
+  .dark::before { content:''; position:absolute; inset:0; background:radial-gradient(900px 700px at 50% 40%, transparent 40%, rgba(0,0,0,.45) 100%); pointer-events:none; }
+  .light::before { content:''; position:absolute; inset:0; background:radial-gradient(900px 700px at 50% 40%, transparent 50%, rgba(17,17,16,.06) 100%); pointer-events:none; }
+
+  .mono { font-family:'Geist Mono',monospace; font-weight:500; letter-spacing:.1em; text-transform:uppercase; }
+  .display { font-family:'Bricolage Grotesque',sans-serif; font-variation-settings:'opsz' 96; font-weight:700; letter-spacing:-.04em; }
+
+  /* header + footer, same on every slide */
+  .hd { position:absolute; left:var(--P); right:var(--P); top:64px; display:flex; align-items:center; justify-content:space-between; z-index:5; }
+  .hd .mono { font-size:20px; opacity:.72; }
+  .logo { display:flex; align-items:center; gap:10px; background:var(--ink); padding:11px 18px 11px 14px; border-radius:14px; color:var(--bone); box-shadow:0 0 0 1px rgba(242,239,232,.12); }
+  .wordmark { font-family:'Bricolage Grotesque',sans-serif; font-weight:600; font-size:30px; letter-spacing:-.04em; line-height:1; font-variation-settings:'opsz' 96; }
+  .ft { position:absolute; left:var(--P); right:var(--P); bottom:58px; display:flex; align-items:center; justify-content:space-between; z-index:5; }
+  .ft .url { font-family:'Bricolage Grotesque',sans-serif; font-weight:600; font-size:28px; letter-spacing:-.02em; font-variation-settings:'opsz' 96; }
+  .ft .mono { font-size:20px; opacity:.72; }
+  .rule { position:absolute; left:0; right:0; top:1232px; height:3px; background:var(--terra); z-index:4; }
+  .light .rule { background:var(--terra); }
+
+  /* title: two lines, the ampersand outlined in terracotta */
+  .title { position:absolute; left:calc(var(--P) - 4px); margin:0; font-size:144px; line-height:.9; z-index:3; }
+  .title .l { display:block; white-space:nowrap; }
+  .title .amp { display:inline-block; font-weight:500; color:transparent; -webkit-text-stroke:4px var(--terra); font-size:1.28em; line-height:.7; margin-right:.03em; position:relative; top:.08em; letter-spacing:0; }
+  .title.top { top:148px; }
+  .title.bottom { bottom:150px; }
+
+  /* sub-service labels */
+  .tag { display:inline-block; background:var(--terra); color:var(--bone); font-weight:600; font-size:30px; line-height:1; padding:14px 22px; border-radius:6px; white-space:nowrap; letter-spacing:-.01em; }
+  .tag.ink { background:var(--ink); color:var(--bone); }
+  .tag.bone { background:var(--bone); color:var(--ink); }
+  .abs { position:absolute; z-index:3; }
+
+  /* 1 cover */
+  .wall { position:absolute; left:-40px; top:150px; width:1160px; height:720px; }
+  .brick { position:absolute; width:150px; height:66px; border-radius:4px; border:2px solid rgba(242,239,232,.22); background:rgba(242,239,232,.035); }
+  .brick.solid { background:var(--bone); border-color:var(--bone); }
+  .brick.terra { background:var(--terra); border-color:var(--terra); }
+  .bigmark { position:absolute; left:260px; top:240px; width:560px; height:560px; z-index:2; }
+  .fly { position:absolute; width:150px; height:66px; border-radius:4px; z-index:3; }
+  .kicker { position:absolute; left:var(--P); top:930px; margin:0; font-size:46px; letter-spacing:.02em; color:var(--terra); text-transform:uppercase; z-index:3; }
+  .cover-sub { position:absolute; left:var(--P); top:992px; margin:0; font-size:56px; line-height:1.08; font-weight:500; letter-spacing:-.03em; z-index:3; width:900px; }
+  .cover-sub b { font-weight:700; }
+
+  /* 2 websites: cascading browser windows */
+  .win { position:absolute; width:720px; height:400px; background:#fff; border:2.5px solid var(--ink); border-radius:16px; box-shadow:0 24px 60px rgba(17,17,16,.16); overflow:hidden; }
+  .win .bar { height:58px; border-bottom:2.5px solid var(--ink); display:flex; align-items:center; gap:10px; padding:0 20px; background:#fff; }
+  .win .bar i { width:16px; height:16px; border-radius:50%; background:var(--ink); opacity:.25; display:block; }
+  .win .bar i:first-child { opacity:1; background:var(--terra); }
+  .win .bar span { margin-left:14px; height:28px; width:300px; border-radius:14px; background:rgba(17,17,16,.08); display:block; }
+  .win .tag { position:absolute; left:24px; top:76px; }
+  .win .mock { position:absolute; left:24px; top:150px; right:24px; }
+  .win .mock b { display:block; height:28px; width:62%; border-radius:6px; background:rgba(17,17,16,.85); margin-bottom:12px; }
+  .win .mock i { display:block; height:16px; width:80%; border-radius:4px; background:rgba(17,17,16,.14); margin-bottom:10px; }
+  .win .mock em { display:inline-block; margin-top:14px; padding:12px 20px; border-radius:8px; background:var(--terra); color:var(--bone); font-style:normal; font-weight:600; font-size:20px; }
+
+  /* 3 ads: arrow */
+  .arrow { position:absolute; left:0; top:0; width:1080px; height:1350px; z-index:1; }
+
+  /* 4 social: phone */
+  .phone { position:absolute; left:560px; top:400px; width:460px; height:800px; border-radius:50px; background:var(--ink); padding:14px; box-shadow:0 40px 90px rgba(17,17,16,.35); z-index:2; }
+  .screen { width:432px; height:772px; border-radius:38px; background:#fff; overflow:hidden; padding:34px 22px 0; position:relative; }
+  .screen .notch { position:absolute; left:50%; top:12px; width:120px; height:30px; margin-left:-60px; border-radius:16px; background:var(--ink); }
+  .ig-top { display:flex; align-items:center; gap:18px; margin-top:30px; }
+  .ig-top .av { width:88px; height:88px; border-radius:50%; background:var(--terra); display:flex; align-items:center; justify-content:center; }
+  .ig-top .stats { display:flex; gap:22px; font-size:15px; color:#555; text-align:center; }
+  .ig-top .stats b { display:block; color:var(--ink); font-size:21px; }
+  .ig-name { margin-top:14px; font-weight:700; font-size:19px; }
+  .ig-bio { font-size:15px; color:#444; line-height:1.3; }
+  .ig-btn { margin-top:14px; display:flex; gap:8px; }
+  .ig-btn span { flex:1; height:36px; border-radius:8px; background:rgba(17,17,16,.08); font-size:14px; font-weight:600; display:flex; align-items:center; justify-content:center; }
+  .ig-btn span:first-child { background:var(--terra); color:#fff; }
+  .hl { display:flex; gap:12px; margin-top:16px; }
+  .hl i { width:64px; height:64px; border-radius:50%; border:2px solid rgba(17,17,16,.35); display:block; background:rgba(17,17,16,.06); }
+  .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:4px; margin:18px -22px 0; }
+  .grid3 i { display:block; aspect-ratio:1; background:#ddd; }
+  .grid3 i.t { background:var(--terra); } .grid3 i.k { background:var(--ink); } .grid3 i.b { background:#e9e4d8; }
+  .list { position:absolute; left:var(--P); display:flex; flex-direction:column; gap:18px; align-items:flex-start; z-index:3; }
+
+  /* 5 branding: folders */
+  .folder { position:absolute; height:280px; background:var(--bone); border-radius:0 14px 14px 14px; box-shadow:0 -14px 40px rgba(0,0,0,.45); z-index:1; }
+  .folder::before { content:''; position:absolute; left:0; top:-30px; width:220px; height:34px; background:var(--bone); border-radius:12px 12px 0 0; }
+  .folder .tag { position:absolute; left:28px; top:14px; }
+
+  /* 6 seo: search */
+  .search { position:absolute; left:var(--P); top:470px; width:936px; height:96px; background:#fff; border-radius:48px; border:2.5px solid var(--ink); display:flex; align-items:center; padding:0 30px; gap:22px; font-size:34px; font-weight:500; box-shadow:0 20px 50px rgba(17,17,16,.12); z-index:2; }
+  .search .q { flex:1; }
+  .search .q em { font-style:normal; opacity:.4; }
+  .result { position:absolute; left:var(--P); width:936px; background:#fff; border:2.5px solid rgba(17,17,16,.18); border-radius:18px; padding:26px 30px; display:flex; align-items:center; gap:22px; z-index:2; }
+  .result.you { border-color:var(--terra); box-shadow:0 20px 50px rgba(228,99,47,.18); }
+  .result .pin { width:64px; height:64px; border-radius:50%; background:var(--terra); display:flex; align-items:center; justify-content:center; flex:none; }
+  .result .pin.grey { background:rgba(17,17,16,.12); }
+  .result .t { font-size:30px; font-weight:700; line-height:1.1; }
+  .result .s { font-size:22px; opacity:.6; margin-top:6px; }
+  .result .stars { color:var(--terra); letter-spacing:2px; font-size:24px; }
+  .result .badge { margin-left:auto; }
+  .result .ph { height:22px; border-radius:6px; background:rgba(17,17,16,.1); }
+
+  /* 7 leads: chat */
+  .chat { position:absolute; left:var(--P); top:160px; width:936px; z-index:2; display:flex; flex-direction:column; gap:22px; }
+  .bub { max-width:640px; padding:20px 28px; border-radius:24px; font-size:29px; line-height:1.25; font-weight:500; position:relative; }
+  .bub.in { background:var(--bone); color:var(--ink); border-bottom-left-radius:6px; align-self:flex-start; }
+  .bub.out { background:var(--terra); color:var(--bone); border-bottom-right-radius:6px; align-self:flex-end; }
+  .bub small { display:block; margin-top:10px; font-size:19px; opacity:.6; font-weight:500; }
+  .stamp { align-self:center; font-size:20px; opacity:.75; }
+  .sheet { position:absolute; left:var(--P); top:628px; width:936px; background:rgba(242,239,232,.06); border:2px solid rgba(242,239,232,.2); border-radius:16px; overflow:hidden; z-index:2; }
+  .sheet div { display:grid; grid-template-columns:1.2fr 1.4fr 1fr 1fr; padding:14px 22px; font-size:22px; border-top:1px solid rgba(242,239,232,.14); }
+  .sheet div:first-child { border-top:0; font-family:'Geist Mono',monospace; font-size:16px; letter-spacing:.1em; text-transform:uppercase; opacity:.6; }
+  .sheet .ok { color:var(--terra); font-weight:600; }
+
+  /* 8 closing */
+  .more { position:absolute; left:0; right:0; top:540px; text-align:center; font-size:132px; margin:0; letter-spacing:-.04em; line-height:1; }
+  .more b { color:var(--terra); font-weight:700; }
+  .cta { position:absolute; left:0; right:0; top:760px; text-align:center; font-size:36px; line-height:1.4; font-weight:500; }
+  .cta b { font-weight:700; color:var(--terra); }
+  .cta .mono { display:block; font-size:22px; opacity:.72; margin-top:14px; }
+  .centerlogo { position:absolute; left:50%; top:420px; transform:translateX(-50%); z-index:3; }
+</style>
+</head>
+<body>
+
+<!-- 1 · cover -->
+<section class="slide dark on" data-n="1">
+  <div class="hd"><span class="mono">What we do · Webrick</span><div class="logo"><svg width="36" height="36" viewBox="0 0 40 40" class="mark"></svg><span class="wordmark">Webrick</span></div></div>
+  <div class="wall" id="wall"></div>
+  <svg class="bigmark" viewBox="0 0 40 40" id="bigmark"></svg>
+  <div class="fly" style="left:120px;top:206px;transform:rotate(-14deg);background:var(--terra)"></div>
+  <div class="fly" style="left:860px;top:300px;transform:rotate(12deg);background:var(--bone)"></div>
+  <div class="fly" style="left:40px;top:640px;transform:rotate(9deg);background:var(--bone)"></div>
+  <div class="fly" style="left:900px;top:720px;transform:rotate(-8deg);background:var(--terra)"></div>
+  <p class="kicker display">We lay every brick</p>
+  <p class="cover-sub display">&amp; every one of them is there to <b>bring you customers.</b></p>
+  <div class="rule"></div>
+  <div class="ft"><span class="url">www.webrick.in</span><span class="mono">Swipe to see everything →</span></div>
+</section>
+
+<!-- 2 · websites -->
+<section class="slide light" data-n="2">
+  <div class="hd"><span class="mono">What we do · 01 / 06</span><div class="logo"><svg width="36" height="36" viewBox="0 0 40 40" class="mark"></svg><span class="wordmark">Webrick</span></div></div>
+  <h1 class="title display top"><span class="l">Websites</span><span class="l"><span class="amp">&amp;</span>Stores</span></h1>
+  <div class="win" style="left:72px;top:430px;z-index:1"><div class="bar"><i></i><i></i><i></i><span></span></div><span class="tag ink">Business websites</span></div>
+  <div class="win" style="left:132px;top:570px;z-index:2"><div class="bar"><i></i><i></i><i></i><span></span></div><span class="tag ink">Online stores · Shopify &amp; WooCommerce</span></div>
+  <div class="win" style="left:192px;top:710px;z-index:3"><div class="bar"><i></i><i></i><i></i><span></span></div><span class="tag ink">Landing pages for ads</span></div>
+  <div class="win" style="left:252px;top:850px;z-index:4"><div class="bar"><i></i><i></i><i></i><span></span></div><span class="tag ink">Speed, fixes &amp; redesigns</span></div>
+  <div class="win" style="left:312px;top:990px;z-index:5"><div class="bar"><i></i><i></i><i></i><span></span></div><span class="tag">Live in 2–3 days</span>
+    <div class="mock"><em style="margin-top:0">Message us on WhatsApp</em></div></div>
+  <div class="rule"></div>
+  <div class="ft"><span class="url">www.webrick.in</span><span class="mono">Swipe →</span></div>
+</section>
+
+<!-- 3 · ads -->
+<section class="slide dark" data-n="3">
+  <div class="hd"><span class="mono">What we do · 02 / 06</span><div class="logo"><svg width="36" height="36" viewBox="0 0 40 40" class="mark"></svg><span class="wordmark">Webrick</span></div></div>
+  <h1 class="title display top"><span class="l">Google Ads</span><span class="l"><span class="amp">&amp;</span>Meta Ads</span></h1>
+  <svg class="arrow" viewBox="0 0 1080 1350">
+    <path d="M110 1180 L560 730 L640 810 L950 500" fill="none" stroke="#e4632f" stroke-width="92" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M820 470 L1000 450 L980 630 Z" fill="#e4632f" />
+  </svg>
+  <span class="tag bone abs" style="left:330px;top:1080px">Google Search ads</span>
+  <span class="tag bone abs" style="left:430px;top:950px">Instagram &amp; Facebook ads</span>
+  <span class="tag bone abs" style="left:720px;top:880px">Retargeting</span>
+  <span class="tag bone abs" style="left:72px;top:770px">WhatsApp lead ads</span>
+  <span class="tag abs" style="left:72px;top:560px">More enquiries, not just clicks ↗</span>
+  <span class="tag abs" style="left:72px;top:640px">Every rupee tracked to a lead</span>
+  <div class="rule"></div>
+  <div class="ft"><span class="url">www.webrick.in</span><span class="mono">Swipe →</span></div>
+</section>
+
+<!-- 4 · social -->
+<section class="slide light" data-n="4">
+  <div class="hd"><span class="mono">What we do · 03 / 06</span><div class="logo"><svg width="36" height="36" viewBox="0 0 40 40" class="mark"></svg><span class="wordmark">Webrick</span></div></div>
+  <h1 class="title display top"><span class="l">Social Media</span><span class="l"><span class="amp">&amp;</span>Content</span></h1>
+  <div class="list" style="top:520px">
+    <span class="tag ink">Instagram management</span>
+    <span class="tag ink">Reels &amp; posts, every week</span>
+    <span class="tag ink">Monthly content calendar</span>
+    <span class="tag ink">DMs &amp; comments answered</span>
+    <span class="tag">Profile makeover</span>
+  </div>
+  <div class="phone"><div class="screen"><div class="notch"></div>
+    <div class="ig-top"><div class="av"><svg width="44" height="44" viewBox="0 0 40 40" class="mark"></svg></div>
+      <div class="stats"><div><b>128</b>posts</div><div><b>12.4k</b>followers</div><div><b>210</b>following</div></div></div>
+    <div class="ig-name">Your Brand</div>
+    <div class="ig-bio">What you sell · where you are · how to order<br>👇 Order on WhatsApp</div>
+    <div class="ig-btn"><span>Message</span><span>Follow</span><span>Call</span></div>
+    <div class="hl"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="grid3"><i class="t"></i><i class="b"></i><i class="k"></i><i class="b"></i><i class="k"></i><i class="t"></i><i class="k"></i><i class="t"></i><i class="b"></i><i class="b"></i><i class="t"></i><i class="k"></i></div>
+  </div></div>
+  <div class="rule"></div>
+  <div class="ft"><span class="url">www.webrick.in</span><span class="mono">Swipe →</span></div>
+</section>
+
+<!-- 5 · branding -->
+<section class="slide dark" data-n="5">
+  <div class="hd"><span class="mono">What we do · 04 / 06</span><div class="logo"><svg width="36" height="36" viewBox="0 0 40 40" class="mark"></svg><span class="wordmark">Webrick</span></div></div>
+  <div class="folder" style="left:72px;top:250px;width:500px;z-index:1"><span class="tag">Logo &amp; identity</span></div>
+  <div class="folder" style="left:132px;top:354px;width:560px;z-index:2"><span class="tag">Ad creatives</span></div>
+  <div class="folder" style="left:192px;top:458px;width:620px;z-index:3"><span class="tag">Posts, carousels &amp; reels</span></div>
+  <div class="folder" style="left:252px;top:562px;width:680px;z-index:4"><span class="tag">Brochures, menus &amp; catalogues</span></div>
+  <div class="folder" style="left:312px;top:666px;width:696px;z-index:5"><span class="tag ink">Brand guidelines</span>
+    <div style="position:absolute;left:28px;top:100px;display:flex;gap:14px"><i style="width:60px;height:60px;border-radius:12px;background:#111110;display:block"></i><i style="width:60px;height:60px;border-radius:12px;background:#e4632f;display:block"></i><i style="width:60px;height:60px;border-radius:12px;background:#f2efe8;border:2px solid #111110;display:block"></i><span style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:44px;color:#111110;letter-spacing:-.04em;line-height:60px;margin-left:10px">Aa Bb Cc</span></div></div>
+  <h1 class="title display bottom"><span class="l">Branding</span><span class="l"><span class="amp">&amp;</span>Creatives</span></h1>
+  <div class="rule"></div>
+  <div class="ft"><span class="url">www.webrick.in</span><span class="mono">Swipe →</span></div>
+</section>
+
+<!-- 6 · seo -->
+<section class="slide light" data-n="6">
+  <div class="hd"><span class="mono">What we do · 05 / 06</span><div class="logo"><svg width="36" height="36" viewBox="0 0 40 40" class="mark"></svg><span class="wordmark">Webrick</span></div></div>
+  <h1 class="title display top"><span class="l">SEO</span><span class="l"><span class="amp">&amp;</span>Google Maps</span></h1>
+  <div class="search"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#111110" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span class="q">best bakery <em>near me</em></span><span class="tag" style="font-size:22px;padding:10px 16px">Search</span></div>
+  <div class="result you" style="top:600px"><div class="pin"><svg width="34" height="34" viewBox="0 0 24 24" fill="#f2efe8"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg></div>
+    <div><div class="t">Your business</div><div class="s"><span class="stars">★★★★★</span> 4.9 · 212 reviews · Open now</div></div><span class="tag badge">#1 result</span></div>
+  <div class="result" style="top:748px"><div class="pin grey"></div><div style="flex:1"><div class="ph" style="width:46%"></div><div class="ph" style="width:70%;margin-top:12px;opacity:.6"></div></div></div>
+  <div class="result" style="top:864px"><div class="pin grey"></div><div style="flex:1"><div class="ph" style="width:38%"></div><div class="ph" style="width:62%;margin-top:12px;opacity:.6"></div></div></div>
+  <div class="list" style="top:1000px;flex-direction:row;flex-wrap:wrap;gap:14px;width:936px">
+    <span class="tag ink">On-page SEO</span><span class="tag ink">Technical SEO</span><span class="tag ink">Google Business Profile</span><span class="tag ink">Reviews &amp; listings</span>
+  </div>
+  <div class="rule"></div>
+  <div class="ft"><span class="url">www.webrick.in</span><span class="mono">Swipe →</span></div>
+</section>
+
+<!-- 7 · leads -->
+<section class="slide dark" data-n="7">
+  <div class="hd"><span class="mono">What we do · 06 / 06</span><div class="logo"><svg width="36" height="36" viewBox="0 0 40 40" class="mark"></svg><span class="wordmark">Webrick</span></div></div>
+  <div class="chat">
+    <div class="bub in">Hi, I saw your ad. Do you deliver to Gurgaon?<small>11:42 am</small></div>
+    <div class="bub out">Yes! Free delivery over ₹999. Sending the catalogue now 👇<small>11:46 am · replied in 4 min</small></div>
+    <div class="bub in">Great, I'll order the blue one.<small>11:51 am</small></div>
+  </div>
+  <div class="sheet">
+    <div><span>Lead</span><span>Source</span><span>Status</span><span>Follow-up</span></div>
+    <div><span>Priya S.</span><span>Instagram ad</span><span class="ok">Booked</span><span>Done</span></div>
+    <div><span>Rahul M.</span><span>Google search</span><span>Quoted</span><span>Day 1</span></div>
+    <div><span>Anita K.</span><span>WhatsApp</span><span>New</span><span>Today</span></div>
+  </div>
+  <div class="list" style="top:882px;flex-direction:row;gap:14px;width:936px">
+    <span class="tag" style="font-size:24px;padding:12px 18px">WhatsApp lead system</span><span class="tag" style="font-size:24px;padding:12px 18px">Follow-up templates</span><span class="tag bone" style="font-size:24px;padding:12px 18px">Lead sheet &amp; reports</span>
+  </div>
+  <h1 class="title display bottom" style="bottom:150px"><span class="l">Leads</span><span class="l"><span class="amp">&amp;</span>Follow-up</span></h1>
+  <div class="rule"></div>
+  <div class="ft"><span class="url">www.webrick.in</span><span class="mono">Swipe →</span></div>
+</section>
+
+<!-- 8 · closing -->
+<section class="slide dark" data-n="8">
+  <div class="hd"><span class="mono">What we do · Webrick</span><div class="logo"><svg width="36" height="36" viewBox="0 0 40 40" class="mark"></svg><span class="wordmark">Webrick</span></div></div>
+  <svg class="centerlogo" width="120" height="120" viewBox="0 0 40 40" id="closemark"></svg>
+  <p class="more display">And a lot <b>more.</b></p>
+  <div class="cta">Tell us what you sell and where.<br>We'll tell you what to fix first.<br><b>Send HELLO on WhatsApp</b><span class="mono">+91 90348 89399 · www.webrick.in</span></div>
+  <div class="rule"></div>
+  <div class="ft"><span class="url">www.webrick.in</span><span class="mono">Websites · Ads · Social · SEO · Leads</span></div>
+</section>
+
+<script>
+  const COLS=[2,9.5,17,24.5,32], ROWS=[5.75,13.25,20.75,28.25]
+  const BLOCKS=[[0,0],[4,0],[0,1],[2,1],[4,1],[0,2],[2,2],[4,2],[1,3,1],[3,3,1]]
+  const markSvg = BLOCKS.map(([c,r,a])=>`<rect x="${COLS[c]}" y="${ROWS[r]}" width="6" height="6" rx="0.8" fill="${a?'#e4632f':'#f2efe8'}"/>`).join('')
+  document.querySelectorAll('.mark').forEach(s => s.innerHTML = markSvg)
+  document.getElementById('bigmark').innerHTML = BLOCKS.map(([c,r,a])=>`<rect x="${COLS[c]}" y="${ROWS[r]}" width="6" height="6" rx="0.6" fill="${a?'#e4632f':'#f2efe8'}"/>`).join('')
+  document.getElementById('closemark').innerHTML = markSvg
+
+  // cover wall: running bond
+  const wall = document.getElementById('wall'); let html = ''
+  const BW = 150, BH = 66, G = 10
+  for (let r = 0; r < 10; r++) {
+    const off = r % 2 ? (BW + G) / 2 : 0
+    for (let c = -1; c < 9; c++) {
+      const x = c * (BW + G) + off, y = r * (BH + G)
+      let cls = 'brick'
+      if ((r === 1 && c === 2) || (r === 8 && c === 6) || (r === 4 && c === -1) || (r === 7 && c === 1)) cls += ' solid'
+      if ((r === 2 && c === 6) || (r === 9 && c === 3) || (r === 5 && c === 8)) cls += ' terra'
+      html += `<div class="${cls}" style="left:${x}px;top:${y}px"></div>`
+    }
+  }
+  wall.innerHTML = html
+
+  const slides = [...document.querySelectorAll('.slide')]
+  window.slideCount = slides.length
+  window.showSlide = (i) => slides.forEach((s, j) => s.classList.toggle('on', i === j))
+  window.preload = () => Promise.all([
+    document.fonts.load('700 100px "Bricolage Grotesque"'), document.fonts.load('600 30px "Bricolage Grotesque"'), document.fonts.load('500 30px "Bricolage Grotesque"'),
+    document.fonts.load('500 30px Geist'), document.fonts.load('600 30px Geist'), document.fonts.load('700 30px Geist'), document.fonts.load('500 20px "Geist Mono"'), document.fonts.ready,
+  ])
+</script>
+</body>
+</html>
