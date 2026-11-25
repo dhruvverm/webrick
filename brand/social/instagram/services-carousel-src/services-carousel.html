@@ -39,12 +39,12 @@
   /* title: two lines, the ampersand outlined in terracotta */
   .title { position:absolute; left:calc(var(--P) - 4px); margin:0; font-size:144px; line-height:.9; z-index:3; }
   .title .l { display:block; white-space:nowrap; }
-  .title .amp { display:inline-block; font-weight:500; color:transparent; -webkit-text-stroke:4px var(--terra); font-size:1.28em; line-height:.7; margin-right:.03em; position:relative; top:.08em; letter-spacing:0; }
+  .title .amp { display:inline-block; font-weight:500; color:transparent; -webkit-text-stroke:4px var(--terra); font-size:1.18em; line-height:.7; margin-right:.12em; position:relative; top:.01em; letter-spacing:0; }
   .title.top { top:148px; }
   .title.bottom { bottom:150px; }
 
   /* sub-service labels */
-  .tag { display:inline-block; background:var(--terra); color:var(--bone); font-weight:600; font-size:30px; line-height:1; padding:14px 22px; border-radius:6px; white-space:nowrap; letter-spacing:-.01em; }
+  .tag { display:inline-block; background:var(--terra); color:var(--bone); font-weight:600; font-size:30px; line-height:1; padding:16px 26px; border-radius:6px; white-space:nowrap; letter-spacing:-.01em; }
   .tag.ink { background:var(--ink); color:var(--bone); }
   .tag.bone { background:var(--bone); color:var(--ink); }
   .abs { position:absolute; z-index:3; }
@@ -101,10 +101,10 @@
   .folder .tag { position:absolute; left:28px; top:14px; }
 
   /* 6 seo: search */
-  .search { position:absolute; left:var(--P); top:470px; width:936px; height:96px; background:#fff; border-radius:48px; border:2.5px solid var(--ink); display:flex; align-items:center; padding:0 30px; gap:22px; font-size:34px; font-weight:500; box-shadow:0 20px 50px rgba(17,17,16,.12); z-index:2; }
+  .search { position:absolute; left:var(--P); top:486px; width:936px; height:100px; background:#fff; border-radius:50px; border:2.5px solid var(--ink); display:flex; align-items:center; padding:0 36px; gap:24px; font-size:34px; font-weight:500; box-shadow:0 20px 50px rgba(17,17,16,.12); z-index:2; }
   .search .q { flex:1; }
   .search .q em { font-style:normal; opacity:.4; }
-  .result { position:absolute; left:var(--P); width:936px; background:#fff; border:2.5px solid rgba(17,17,16,.18); border-radius:18px; padding:26px 30px; display:flex; align-items:center; gap:22px; z-index:2; }
+  .result { position:absolute; left:var(--P); width:936px; background:#fff; border:2.5px solid rgba(17,17,16,.18); border-radius:20px; padding:32px 36px; display:flex; align-items:center; gap:26px; z-index:2; }
   .result.you { border-color:var(--terra); box-shadow:0 20px 50px rgba(228,99,47,.18); }
   .result .pin { width:64px; height:64px; border-radius:50%; background:var(--terra); display:flex; align-items:center; justify-content:center; flex:none; }
   .result .pin.grey { background:rgba(17,17,16,.12); }
@@ -227,11 +227,10 @@
   <div class="hd"><span class="mono">What we do · 05 / 06</span><div class="logo"><svg width="36" height="36" viewBox="0 0 40 40" class="mark"></svg><span class="wordmark">Webrick</span></div></div>
   <h1 class="title display top"><span class="l">SEO</span><span class="l"><span class="amp">&amp;</span>Google Maps</span></h1>
   <div class="search"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#111110" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span class="q">best bakery <em>near me</em></span><span class="tag" style="font-size:22px;padding:10px 16px">Search</span></div>
-  <div class="result you" style="top:600px"><div class="pin"><svg width="34" height="34" viewBox="0 0 24 24" fill="#f2efe8"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg></div>
+  <div class="result you" style="top:636px"><div class="pin"><svg width="34" height="34" viewBox="0 0 24 24" fill="#f2efe8"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg></div>
     <div><div class="t">Your business</div><div class="s"><span class="stars">★★★★★</span> 4.9 · 212 reviews · Open now</div></div><span class="tag badge">#1 result</span></div>
-  <div class="result" style="top:748px"><div class="pin grey"></div><div style="flex:1"><div class="ph" style="width:46%"></div><div class="ph" style="width:70%;margin-top:12px;opacity:.6"></div></div></div>
-  <div class="result" style="top:864px"><div class="pin grey"></div><div style="flex:1"><div class="ph" style="width:38%"></div><div class="ph" style="width:62%;margin-top:12px;opacity:.6"></div></div></div>
-  <div class="list" style="top:1000px;flex-direction:row;flex-wrap:wrap;gap:14px;width:936px">
+  <div class="result" style="top:800px"><div class="pin grey"></div><div style="flex:1"><div class="ph" style="width:46%"></div><div class="ph" style="width:70%;margin-top:14px;opacity:.6"></div></div></div>
+  <div class="list" style="top:980px;flex-direction:row;flex-wrap:wrap;gap:16px;width:936px">
     <span class="tag ink">On-page SEO</span><span class="tag ink">Technical SEO</span><span class="tag ink">Google Business Profile</span><span class="tag ink">Reviews &amp; listings</span>
   </div>
   <div class="rule"></div>
