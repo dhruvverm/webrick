@@ -4,28 +4,34 @@ Record this in your own voice on your phone (Notes app → voice memo, or straig
 Talk like you'd explain it to a cafe owner over chai: relaxed, a bit of a smile, no selling voice.
 Each block lines up with a scene; the time is where that scene starts in the video.
 
-**0:00 — Hook (empty Instagram profile on the phone)**
-If I handled your cafe's marketing, here's what would happen from day one.
+**0:00 — Hook (floor plan: 3 of 12 tables taken, 4:07 pm, Tuesday)**
+Your cafe, four pm on a Tuesday. Three tables out of twelve. Here's how we fix that.
 
-**0:04 — Google search**
-First, people would actually find you. Someone types "cafe near me" into Google at four in the evening, and there you are. Photos of the food, today's hours, your menu, and a four-point-seven.
+**0:06 — The food (before / after photo wipe)**
+First, the food. We photograph it properly: daylight, a real plate, no tube light. Same dish, completely different photo.
 
-**0:15 — Website**
-They tap through to a one-page site that opens in a second. The menu, the location, and two buttons: order on WhatsApp, or book a table.
+**0:14 — Google (listing climbs to number one)**
+Then Google. When someone types "cafe near me" at four o'clock, your listing comes up with photos, open now, six hundred metres away. That's the moment they decide.
 
-**0:24 — Instagram makeover**
-Your Instagram gets a proper bio. What you serve, where you are, when you're open. Highlights for the menu, today's special, and reviews. And a grid of food that actually looks like your food: photographed properly, not on a phone under a tube light.
+**0:23 — QR menu (tent card on the table, menu on the phone)**
+On every table, a QR code. Scan it, see the menu, order on WhatsApp, pay. No PDF, and no more "forward me the menu" messages.
 
-**0:39 — Ads**
-Then the ads start. Not to the whole city. Only to people within three kilometres, at lunchtime and in the evening, with the dish of the week.
+**0:32 — Reels**
+Then one Reel a day. Fifteen seconds, shot at the counter. The pour, the plating, the first bite. That's your content, done.
 
-**0:47 — WhatsApp**
-Orders and table bookings land on your WhatsApp, and on a list. And after every bill, one message asking for a review. That's how you get to two hundred reviews.
+**0:42 — Chai and bun hour (3 km radius, 2 to 5 pm dial, the ad)**
+No discounts. Instead, a reason to come at four: chai and a fresh bun, every weekday, three to six. And the ads for it go out only within three kilometres, only between two and five.
 
-**0:56 — Result**
-The result? Weekday afternoons full, not just weekends. And you didn't post a single thing. You run the kitchen. We bring the crowd.
+**0:55 — WhatsApp broadcast to regulars**
+Every morning at eleven, today's special goes out to your regulars on WhatsApp, with a photo. The usual reply? "Keep two for me."
 
-**1:06 — Call to action**
+**1:03 — Reviews (the bill, the rating)**
+On every bill, one line: rate us on Google. That's how a four-point-two becomes a four-point-seven in two months.
+
+**1:10 — Result (same floor plan, 11 of 12 tables)**
+Same Tuesday, same four pm, two months later: eleven tables out of twelve. You run the kitchen. We bring the crowd.
+
+**1:19 — Call to action**
 Want this for your cafe? Send me the word "CAFE" on WhatsApp, the number's on screen, or tap the link in my bio. And tell me in the comments: which business should we make over next?
 
 ---
@@ -38,19 +44,21 @@ Recording tips
 
 Caption for the post
 
-> If I handled your cafe's marketing, here's what would happen from day one 👇
-> 🔍 People find you on Google at 4 pm, with photos, hours and your rating
-> ⚡ A one-page site that opens in a second: menu, location, order on WhatsApp, book a table
-> 📸 An Instagram bio that says what you serve, where, and when you're open, with food shot properly
-> 📍 Ads only within 3 km, at lunch and in the evening, with the dish of the week
-> 💬 Orders and bookings on WhatsApp, a review request after every bill
+> Your cafe, 4 pm on a Tuesday: 3 tables out of 12. Here's how we fix that 👇
+> 📷 The food, photographed properly. Same dish, different photo.
+> 🔍 Google at the moment someone's hungry: photos, open now, 600 m
+> 📱 A QR on every table: menu, order on WhatsApp, pay. No PDF.
+> 🎬 One 15-second Reel a day, shot at the counter
+> ☕ Not a discount: a chai & bun hour, 3 to 6, ads only within 3 km
+> 📣 Today's special to your regulars on WhatsApp, every morning at 11
+> ⭐ "Rate us on Google" on every bill: 4.2 becomes 4.7
 >
-> You run the kitchen. We bring the crowd.
+> Two months later, same Tuesday: 11 tables out of 12. You run the kitchen. We bring the crowd.
 >
 > 📲 Want this for your cafe? Send "CAFE" to +91 90348 89399, or tap the link in bio.
 > Which business should we make over next? Tell me in the comments 👇
 >
 > Ep. 02 | Cafe makeover
-> #CafeOwner #RestaurantMarketing #DelhiCafe #SmallBusinessIndia #DigitalMarketing #Webrick
+> #CafeOwner #RestaurantMarketing #DelhiCafe #HauzKhas #SmallBusinessIndia #DigitalMarketing #Webrick
 
-"Kettle & Crumb" is a fictional cafe; the numbers on screen are illustrative. Photos are from Unsplash (free licence).
+"Kettle & Crumb", the other two cafes and every number on screen are fictional and illustrative. Photos are from Unsplash (free licence).
