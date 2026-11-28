@@ -47,13 +47,16 @@ p { margin: 0; }
 
 /* top bar */
 .topbar { background: var(--ink); color: #fff; font-size: 13px; }
-.topbar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 36px; }
-.topbar .warn { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 8px 0; }
+.topbar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 38px; }
+.topbar .warn { display: block; flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 8px 0; }
 .topbar .w-mob { display: none; color: #fff; }
 @media (max-width: 899px) { .topbar .w-desk { display: none; } .topbar .w-mob { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; } .topbar .wrap { min-height: 34px; } }
 .topbar .warn b { color: #ffd166; }
 .topbar .warn svg { width: 16px; height: 16px; vertical-align: -3px; color: #ffd166; margin-right: 6px; }
-.topbar .links { display: none; gap: 18px; }
+.topbar .links { display: none; gap: 22px; flex: none; white-space: nowrap; }
+.topbar .links a { display: inline-flex; align-items: center; gap: 6px; color: rgba(255, 255, 255, .85); font-weight: 600; }
+.topbar .links a:hover { color: #fff; }
+.topbar .links svg { width: 14px; height: 14px; }
 .topbar .links a:hover { text-decoration: underline; }
 @media (min-width: 900px) { .topbar .links { display: flex; } }
 
@@ -66,7 +69,8 @@ p { margin: 0; }
 .brand img { height: 44px; width: auto; }
 .brand span { font-weight: 800; font-size: 18px; letter-spacing: -.01em; }
 .nav { display: none; align-items: center; gap: 26px; font-weight: 700; font-size: 15px; }
-.nav a { color: var(--ink-2); } .nav a:hover, .nav a.on { color: var(--red); }
+.nav a { color: var(--ink-2); white-space: nowrap; }
+@media (min-width: 900px) and (max-width: 1140px) { .nav { gap: 16px; font-size: 14px; } .header .cta .num { display: none; } .header .cta .btn-sm { padding-inline: 12px; } } .nav a:hover, .nav a.on { color: var(--red); }
 .header .cta { display: none; gap: 10px; }
 .burger { display: inline-flex; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: #fff; align-items: center; justify-content: center; cursor: pointer; }
 .burger span { width: 20px; height: 2px; background: var(--ink); position: relative; display: block; }
