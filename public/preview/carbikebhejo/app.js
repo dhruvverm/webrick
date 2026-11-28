@@ -80,6 +80,9 @@
     })
   })
 
+  // reviews: expand long text on phones
+  $$('.review .rm').forEach((b) => b.addEventListener('click', () => b.closest('.review').classList.add('open')))
+
   // charges tabs
   $$('[data-tabs]').forEach((tabs) => {
     const btns = $$('button', tabs)
