@@ -66,6 +66,20 @@
   let last = 0
   addEventListener('scroll', () => { const y = scrollY; if ((y > 40) !== (last > 40)) header?.classList.toggle('compact', y > 40); last = y }, { passive: true })
 
+  // YouTube Shorts: load the player only when tapped (keeps the page fast)
+  $$('.short').forEach((card) => {
+    card.querySelector('.short-play')?.addEventListener('click', () => {
+      const id = card.dataset.yt
+      const f = document.createElement('iframe')
+      f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0&modestbranding=1`
+      f.allow = 'autoplay; encrypted-media; picture-in-picture'
+      f.allowFullscreen = true
+      f.title = card.querySelector('.short-t')?.textContent || 'Customer video'
+      card.innerHTML = ''
+      card.appendChild(f)
+    })
+  })
+
   // charges tabs
   $$('[data-tabs]').forEach((tabs) => {
     const btns = $$('button', tabs)
