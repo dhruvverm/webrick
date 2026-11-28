@@ -6,10 +6,17 @@
 
   // mobile drawer
   const drawer = $('#drawer')
-  $('#burger')?.addEventListener('click', () => drawer.classList.add('open'))
-  $('#drawerClose')?.addEventListener('click', () => drawer.classList.remove('open'))
-  drawer?.addEventListener('click', (e) => { if (e.target === drawer) drawer.classList.remove('open') })
-  $$('.drawer a').forEach((l) => l.addEventListener('click', () => drawer.classList.remove('open')))
+  const openMenu = () => { drawer.classList.add('open'); drawer.setAttribute('aria-hidden', 'false'); document.body.classList.add('menu-open'); setTimeout(() => $('#drawerClose')?.focus(), 350) }
+  const closeMenu = () => { drawer.classList.remove('open'); drawer.setAttribute('aria-hidden', 'true'); document.body.classList.remove('menu-open'); $('#burger')?.focus() }
+  $('#burger')?.addEventListener('click', openMenu)
+  $('#drawerClose')?.addEventListener('click', closeMenu)
+  drawer?.addEventListener('click', (e) => { if (e.target === drawer) closeMenu() })
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && drawer?.classList.contains('open')) closeMenu() })
+  $$('.dr-nav a').forEach((l) => l.addEventListener('click', () => setTimeout(closeMenu, 120)))
+  // swipe right to close
+  let sx = null
+  drawer?.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX }, { passive: true })
+  drawer?.addEventListener('touchend', (e) => { if (sx !== null && e.changedTouches[0].clientX - sx > 70) closeMenu(); sx = null })
 
   // quote forms → WhatsApp with a prefilled message (works today, no backend needed)
   $$('form[data-quote]').forEach((form) => {
@@ -79,9 +86,9 @@
     box.innerHTML = `<b>Consignment ${n}</b><p style="margin-top:6px">Live tracking is connected at launch. For a status update right now, message us on WhatsApp with your consignment number and we reply within 15 minutes in working hours.</p><a class="btn btn-wa btn-sm" style="margin-top:12px" target="_blank" href="https://wa.me/${PHONE}?text=${encodeURIComponent('Hi, please share the status of consignment ' + n)}">Ask on WhatsApp</a>`
   })
 
-  // nav highlight
-  const path = location.pathname.replace(/index\.html$/, '')
-  $$('.nav a, .drawer a').forEach((a) => { if (a.getAttribute('href') && path.endsWith(a.getAttribute('href').replace(/^\.\.\//, '').replace(/index\.html$/, ''))) a.classList.add('on') })
+  // nav highlight: match the current file name exactly
+  const cur = (location.pathname.split('/').pop() || 'index.html')
+  $$('.nav a, .dr-nav a').forEach((a) => { const f = (a.getAttribute('href') || '').split('/').pop(); if (f === cur) a.classList.add('on') })
 
   function toast(msg) { const t = $('#toast'); if (!t) return; t.textContent = msg; t.style.display = 'block'; setTimeout(() => (t.style.display = 'none'), 2600) }
 })()
