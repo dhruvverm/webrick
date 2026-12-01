@@ -395,7 +395,10 @@ h1, h2, h3 {
 }
 @media (max-width: 340px) { .brand__sub { letter-spacing: .24em; } }
 
-.hdr__actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+.hdr__actions { display: flex; align-items: center; justify-content: flex-end; gap: 0; }
+/* Icons sit closer together; the tap area stays 40px tall and 34px wide */
+.hdr__actions .icon-btn { width: 34px; border-radius: 12px; }
+.hdr__actions .cart-count { right: -3px; }
 .icon-btn {
   width: 40px; height: 40px; display: grid; place-items: center;
   border-radius: 50%; position: relative; color: inherit;
