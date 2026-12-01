@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.add('js')</script>
+<title>Shop all — VedEra</title>
+<meta name="description" content="Waterproof backpacks, laptop sleeves, slings, totes and bottles. Filter by category, colour, price and features.">
+<meta name="theme-color" content="#0C1A12">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.shopify.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,SOFT,WONK,opsz,wght@0,0..100,0..1,9..144,300..700;1,0..100,0..1,9..144,300..700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/main.css?v=1796140409">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230C1A12'/%3E%3Cpath d='M5 24l7-13 5 8.5L20 15l7 9z' fill='none' stroke='%23C2A14D' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="announce" role="complementary" aria-label="Store offers">
+  <div class="announce__track">
+    <span class="announce__item">Free shipping over <b>₹999</b> <i class="announce__dot"></i></span>
+    <span class="announce__item"><b>10% off</b> your first order — code <b>TRAIL10</b> <i class="announce__dot"></i></span>
+    <span class="announce__item">7-day easy returns <i class="announce__dot"></i></span>
+    <span class="announce__item">Cash on delivery available <i class="announce__dot"></i></span>
+    <span class="announce__item">Free shipping over <b>₹999</b> <i class="announce__dot"></i></span>
+    <span class="announce__item"><b>10% off</b> your first order — code <b>TRAIL10</b> <i class="announce__dot"></i></span>
+    <span class="announce__item">7-day easy returns <i class="announce__dot"></i></span>
+    <span class="announce__item">Cash on delivery available <i class="announce__dot"></i></span>
+  </div>
+</div>
+
+<header class="hdr">
+  <div class="hdr__inner">
+    <nav class="hdr__nav hdr__left" aria-label="Main">
+      <a href="shop.html" aria-current="page">Shop all</a>
+      <a href="shop.html?c=backpacks">Backpacks</a>
+      <a href="shop.html?c=slings-totes">Slings</a>
+      <a href="story.html">Our story</a>
+    </nav>
+    <button class="burger" id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="side-menu"><span></span><span></span><span></span></button>
+    <a class="brand" href="index.html" aria-label="VedEra home">
+      <span class="brand__mark">Ved<em>Era</em></span>
+      <span class="brand__sub">Trail Supply</span>
+    </a>
+    <div class="hdr__actions">
+      <a class="icon-btn" href="search.html" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></a>
+      <a class="icon-btn" href="#" aria-label="Account"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.8 3.6-5.6 7-5.6s6.2 1.8 7 5.6"/></svg></a>
+      <button class="icon-btn" data-open-cart aria-label="Open bag">
+        <svg viewBox="0 0 24 24"><path d="M5.5 8h13l1 12h-15z"/><path d="M9 8V6.4A3 3 0 0 1 12 3.4a3 3 0 0 1 3 3V8"/></svg>
+        <span class="cart-count" data-cart-count>0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+
+<main id="main">
+
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb" id="crumbs"></nav>
+    <div class="chead">
+      <h1 class="chead__title" id="chead-title">Shop all</h1>
+      <span class="chead__n" id="chead-count"></span>
+    </div>
+  </div>
+
+  <!-- Filter bar -->
+  <div class="filterbar" id="filterbar">
+    <div class="wrap filterbar__inner">
+      <button class="pill" id="open-filters" aria-haspopup="dialog">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg>
+        Filter <span id="filter-n"></span>
+      </button>
+      <div class="chips" id="active-chips"></div>
+      <span class="filterbar__count" id="result-count"></span>
+      <label class="sr-only" for="sort">Sort products</label>
+      <select class="sel" id="sort">
+        <option value="featured">Sort: Featured</option>
+        <option value="price-asc">Price: Low to high</option>
+        <option value="price-desc">Price: High to low</option>
+        <option value="discount">Biggest discount</option>
+        <option value="rating">Top rated</option>
+        <option value="name">Alphabetical</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Grid -->
+  <section class="section" style="padding-top:clamp(28px,3.5vw,46px)">
+    <div class="wrap wrap--flush">
+      <div class="pgrid" id="grid" data-stagger="55"></div>
+    </div>
+    <div class="wrap">
+      <div id="empty" class="empty-state hide">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <h3 class="d4">Nothing matches those filters</h3>
+        <p class="muted">Try loosening one of them — or reset and start again.</p>
+        <button class="btn btn--ghost btn--sm" id="reset-empty">Clear all filters</button>
+      </div>
+      <div class="load-more-wrap hide" id="load-wrap">
+        <div class="load-prog"><i id="load-prog-i" style="width:0%"></i></div>
+        <p class="muted" style="font-size:.8125rem" id="load-label"></p>
+        <button class="btn btn--ghost" id="load-more">Load more</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Recently viewed -->
+  <section class="section section-tight hide" id="recent-sec" style="background:var(--surface-alt)">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-head__text">
+          <p class="eyebrow">Picked up again</p>
+          <h2 class="d3">Recently viewed</h2>
+        </div>
+        <div class="rail-nav">
+          <button class="rail-btn" data-rail-prev aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button class="rail-btn" data-rail-next aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+      </div>
+      <div class="rail-wrap"><div class="rail" id="recent-rail"></div></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Filter drawer -->
+<aside class="fdrawer" id="fdrawer" role="dialog" aria-modal="true" aria-label="Filters" aria-hidden="true">
+  <header class="drawer__head">
+    <h2 class="d4">Filter</h2>
+    <button class="icon-btn" data-close-filters aria-label="Close filters">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </header>
+  <div class="fdrawer__body" id="fdrawer-body"></div>
+  <div class="drawer__foot">
+    <button class="btn btn--block" data-close-filters id="apply-filters">Show <span id="apply-n">—</span></button>
+    <button class="btn btn--ghost btn--block btn--sm" id="clear-filters">Clear all</button>
+  </div>
+</aside>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/catalog.js?v=1796140409"></script>
+<script src="assets/js/store.js?v=1796140409"></script>
+<script src="assets/js/ui.js?v=1796140409"></script>
+<script src="assets/js/shop.js?v=1796140409"></script>
+</body>
+</html>
