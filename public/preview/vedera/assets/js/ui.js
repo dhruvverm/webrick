@@ -335,17 +335,22 @@ function renderFooter() {
 
 /* ---------- Cart drawer -------------------------------------------------- */
 const Drawer = (() => {
-  let el, scrim, bodyEl, footEl, shipEl, lastFocus;
+  let el, scrim, bodyEl, footEl, shipEl, lastFocus, freshTimer, lastProgress = 0;
 
   const mount = () => {
     if (document.getElementById('cart-drawer')) return;
     const frag = document.createElement('div');
     frag.innerHTML = `
       <div class="scrim" data-close-cart></div>
-      <aside class="drawer" id="cart-drawer" role="dialog" aria-modal="true" aria-label="Your bag" aria-hidden="true">
+      <aside class="drawer" id="cart-drawer" role="dialog" aria-modal="true" aria-label="Your pack" aria-hidden="true">
+        <span class="drawer__topo" aria-hidden="true"></span>
+        <span class="drawer__grab" aria-hidden="true"></span>
         <header class="drawer__head">
-          <h2 class="d4">Your bag <span class="muted" data-cart-n></span></h2>
-          <button class="icon-btn" data-close-cart aria-label="Close bag">${icon('close')}</button>
+          <div>
+            <p class="drawer__eyebrow">Your pack</p>
+            <h2 class="drawer__title" data-cart-n>Nothing packed yet</h2>
+          </div>
+          <button class="drawer__close" data-close-cart aria-label="Close bag">${icon('close')}</button>
         </header>
         <div class="drawer__ship" data-ship></div>
         <div class="drawer__body" data-cart-body></div>
@@ -369,7 +374,9 @@ const Drawer = (() => {
   const open = () => {
     mount();
     lastFocus = document.activeElement;
-    el.classList.add('is-open');
+    el.classList.add('is-open', 'is-fresh');
+    clearTimeout(freshTimer);
+    freshTimer = setTimeout(() => el.classList.remove('is-fresh'), 1100);
     scrim.classList.add('is-open');
     el.setAttribute('aria-hidden', 'false');
     document.body.classList.add('no-scroll');
@@ -384,64 +391,121 @@ const Drawer = (() => {
     lastFocus?.focus?.();
   };
 
+  /* Up to three in-stock pieces that are not in the pack yet */
+  const suggest = (s, n = 3) => {
+    const have = new Set(s.items.map(i => i.handle));
+    return Catalog.live().filter(p => !have.has(p.handle)).slice(0, n);
+  };
+  const addOn = p => `
+    <div class="kadd">
+      <a class="kadd__img" href="product.html?p=${p.handle}" aria-label="${esc(p.title)}">
+        <img src="${Catalog.cdn(p.images[0], 160)}" alt="" loading="lazy">
+      </a>
+      <div class="kadd__info">
+        <a href="product.html?p=${p.handle}">${esc(p.title)}</a>
+        <span class="tnum">${money(p.price)}</span>
+      </div>
+      <button class="kadd__btn" data-add="${p.handle}" aria-label="Add ${esc(p.title)} to your pack">Add</button>
+    </div>`;
+
+  /* The free-shipping goal drawn as a trail: trailhead on the left, a flag on
+     the summit at the threshold, a marker that walks the route as the pack fills. */
+  const TRAIL = 'M14 58 C 66 58, 92 30, 142 35 S 222 64, 272 41 S 346 15, 382 20';
+  const trail = s => `
+    <div class="trail ${s.qualifiesFreeShip ? 'is-summit' : ''}">
+      <svg viewBox="0 0 400 78" aria-hidden="true" preserveAspectRatio="none">
+        <path class="trail__hills" d="M0 78 L58 44 L96 60 L150 24 L206 62 L252 38 L302 64 L352 30 L400 56 V78Z"/>
+        <path class="trail__route" d="${TRAIL}"/>
+        <path class="trail__walked" d="${TRAIL}" pathLength="100" style="stroke-dasharray:${lastProgress} 100"/>
+        <circle class="trail__start" cx="14" cy="58" r="3.5"/>
+        <g class="trail__flag"><path d="M382 20V4"/><path class="trail__pennant" d="M382 4l13 4.5-13 4.5z"/></g>
+        <g class="trail__you"><circle r="9"/><circle r="4.5"/></g>
+      </svg>
+      <p class="trail__msg"><i>${s.qualifiesFreeShip
+        ? `<b>Summit reached.</b> Shipping is on us.`
+        : `<b>${money(s.toFree)}</b> to go until free shipping`}</i>
+        <span class="tnum">${money(SETTINGS.freeShippingThreshold)}</span></p>
+    </div>`;
+  const walkTrail = s => {
+    const walked = shipEl.querySelector('.trail__walked');
+    const you = shipEl.querySelector('.trail__you');
+    if (!walked || !you) return;
+    const len = walked.getTotalLength();
+    const at = pct => walked.getPointAtLength(len * pct / 100);
+    const from = at(lastProgress), to = at(s.progress);
+    you.style.transform = `translate(${from.x}px, ${from.y}px)`;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      walked.style.strokeDasharray = `${s.progress} 100`;
+      you.style.transform = `translate(${to.x}px, ${to.y}px)`;
+    }));
+    lastProgress = s.progress;
+  };
+
   const render = s => {
     if (!el) return;
-    el.querySelector('[data-cart-n]').textContent = s.count ? `(${s.count})` : '';
-
-    /* Free-shipping goal gradient */
-    shipEl.innerHTML = s.count === 0 ? '' : `
-      <p>${s.qualifiesFreeShip
-        ? `${icon('truck')} <b>Free shipping unlocked.</b>`
-        : `You are <b>${money(s.toFree)}</b> away from free shipping.`}</p>
-      <div class="ship-track"><div class="ship-fill" style="width:${s.progress}%"></div></div>`;
+    el.querySelector('[data-cart-n]').textContent =
+      s.count ? `${s.count} ${s.count === 1 ? 'piece' : 'pieces'} packed` : 'Nothing packed yet';
+    el.classList.toggle('is-empty', !s.count);
 
     if (!s.count) {
+      lastProgress = 0;
+      shipEl.innerHTML = '';
+      const starters = suggest(s, 2);
       bodyEl.innerHTML = `
-        <div class="cart-empty">
-          ${icon('bag')}
-          <h3 class="d4">Your bag is empty</h3>
-          <p>Nothing packed yet. Start with the 35L daypack that gets the most five-star reviews.</p>
-          <a class="btn btn--sm" href="shop.html">Shop the range</a>
-        </div>`;
+        <div class="pack-empty">
+          <svg viewBox="0 0 220 120" aria-hidden="true">
+            <circle cx="164" cy="34" r="13" class="pack-empty__sun"/>
+            <path d="M6 104 L62 44 L88 70 L128 22 L176 82 L196 62 L214 104Z" class="pack-empty__peak"/>
+            <path d="M112 42 L128 22 L143 41 L133 37 L127 45 L121 38Z" class="pack-empty__snow"/>
+            <path d="M18 112 C 60 98, 84 116, 118 104 S 176 96, 204 110" class="pack-empty__path"/>
+          </svg>
+          <h3>An empty pack<br>goes nowhere.</h3>
+          <p>Start with the 35L daypack that gets the most five-star reviews.</p>
+          <a class="btn btn--brass btn--sm" href="shop.html">Shop the range ${icon('arrow')}</a>
+        </div>
+        ${starters.length ? `<p class="kadds__label">Most packed first</p><div class="kadds kadds--stack">${starters.map(addOn).join('')}</div>` : ''}`;
       footEl.innerHTML = '';
       return;
     }
 
-    bodyEl.innerHTML = s.items.map(i => `
-      <div class="cline" data-line="${i.handle}">
-        <a class="cline__img" href="product.html?p=${i.handle}" aria-label="${esc(i.product.title)}">
+    shipEl.innerHTML = trail(s);
+    walkTrail(s);
+
+    const more = suggest(s, 3);
+    bodyEl.innerHTML = s.items.map((i, k) => `
+      <article class="ktag" data-line="${i.handle}" style="--i:${k}">
+        <a class="ktag__stub" href="product.html?p=${i.handle}" aria-label="${esc(i.product.title)}">
           <img src="${Catalog.cdn(i.product.images[0], 220)}" alt="" loading="lazy">
+          <span class="ktag__no tnum">${String(k + 1).padStart(2, '0')}</span>
         </a>
-        <div class="cline__info">
+        <div class="ktag__info">
+          <button class="ktag__rm" data-rm="${i.handle}" aria-label="Remove ${esc(i.product.title)}">${icon('close')}</button>
           <strong><a href="product.html?p=${i.handle}">${esc(i.product.title)}</a></strong>
-          <span>${esc(i.product.colorName)}</span>
-          ${i.tier ? `<span style="color:var(--success);font-weight:600">${esc(i.tier.label)} applied</span>` : ''}
-          <div class="qty" style="margin-top:6px">
-            <button data-dec="${i.handle}" aria-label="Decrease quantity">−</button>
-            <span class="tnum">${i.qty}</span>
-            <button data-inc="${i.handle}" aria-label="Increase quantity">+</button>
+          <span class="ktag__meta">${esc(i.product.colorName)}${i.tier ? ` · <em>${esc(i.tier.label)} applied</em>` : ''}</span>
+          <div class="ktag__row">
+            <div class="qty">
+              <button data-dec="${i.handle}" aria-label="Decrease quantity">−</button>
+              <span class="tnum">${i.qty}</span>
+              <button data-inc="${i.handle}" aria-label="Increase quantity">+</button>
+            </div>
+            <span class="ktag__price tnum">${i.unitMrp > i.unit ? `<s>${money(i.lineMrp)}</s>` : ''}${money(i.gross)}</span>
           </div>
         </div>
-        <div class="cline__right">
-          <span class="cline__price">${money(i.gross)}
-            ${i.unitMrp > i.unit ? `<s>${money(i.lineMrp)}</s>` : ''}
-          </span>
-          <button class="cline__rm" data-rm="${i.handle}">Remove</button>
-        </div>
-      </div>`).join('');
+      </article>`).join('') + (more.length ? `
+      <p class="kadds__label">Room left in the pack</p>
+      <div class="kadds">${more.map(addOn).join('')}</div>` : '');
 
     footEl.innerHTML = `
-      <div class="sumrow"><span>Subtotal</span><b class="tnum">${money(s.gross)}</b></div>
-      ${s.bundleOff > 0 ? `<div class="sumrow sumrow--save"><span>Multi-buy saving</span><span>− ${money(s.bundleOff)}</span></div>` : ''}
-      ${s.couponValid ? `<div class="sumrow sumrow--save"><span>${s.coupon}</span><span>− ${money(s.couponDiscount)}</span></div>` : ''}
-      <div class="sumrow"><span>Shipping</span><span>${s.shipping ? money(s.shipping) : 'Free'}</span></div>
-      ${s.totalSaving > 0 ? `<div class="sumrow sumrow--save"><span>You save</span><span>${money(s.totalSaving)}</span></div>` : ''}
-      <div class="sumrow sumrow--total"><span>Total</span><b class="tnum">${money(s.total)}</b></div>
-      <a class="btn btn--block btn--lg" href="checkout.html">Checkout</a>
-      <a class="btn btn--ghost btn--block btn--sm" href="cart.html">View full bag</a>
-      <p class="center" style="font-size:.75rem;color:var(--ink-50)">
-        ${SETTINGS.returnDays}-day returns · COD available · Taxes included
-      </p>`;
+      <div class="rcpt">
+        ${s.totalSaving > 0 ? `<span class="rcpt__stamp">You save<b class="tnum">${money(s.totalSaving)}</b></span>` : ''}
+        <div class="sumrow"><span>Subtotal</span><span class="tnum">${money(s.gross)}</span></div>
+        ${s.bundleOff > 0 ? `<div class="sumrow sumrow--save"><span>Multi-buy saving</span><span>− ${money(s.bundleOff)}</span></div>` : ''}
+        ${s.couponValid ? `<div class="sumrow sumrow--save"><span>${s.coupon}</span><span>− ${money(s.couponDiscount)}</span></div>` : ''}
+        <div class="sumrow"><span>Shipping</span><span>${s.shipping ? money(s.shipping) : 'Free'}</span></div>
+        <div class="rcpt__total"><span>Total</span><b class="tnum">${money(s.total)}</b></div>
+        <a class="btn btn--brass btn--block btn--lg rcpt__go" href="checkout.html"><span>Checkout</span>${icon('arrow')}</a>
+        <p class="rcpt__fine"><a href="cart.html">View full bag</a> · ${SETTINGS.returnDays}-day returns · COD available</p>
+      </div>`;
   };
 
   /* Delegated line controls */
