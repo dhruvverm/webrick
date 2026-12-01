@@ -60,7 +60,8 @@
       </div>
       <figure class="gmain" id="gmain">
         <img id="gmain-img" src="${Catalog.cdn(p.images[0], 1200)}" alt="${esc(p.title)}" fetchpriority="high">
-        <figcaption class="gmain__hint">Hover to zoom · click to expand</figcaption>
+        <figcaption class="gmain__hint" id="gmain-hint">Hover to zoom · click to expand</figcaption>
+        ${p.images.length > 1 ? `<span class="gmain__count" id="gmain-count" aria-hidden="true">1 / ${p.images.length}</span>` : ''}
       </figure>
     </div>
 
@@ -162,27 +163,104 @@
   const thumbs = [...document.querySelectorAll('.gthumb')];
   let current = 0;
 
-  const show = i => {
-    current = (i + p.images.length) % p.images.length;
-    gimg.style.opacity = '0';
-    const next = new Image();
-    next.src = Catalog.cdn(p.images[current], 1200);
-    next.onload = () => { gimg.src = next.src; gimg.style.opacity = '1'; };
-    next.onerror = () => { gimg.src = next.src; gimg.style.opacity = '1'; };
+  const gcount = document.getElementById('gmain-count');
+  const thumbRail = document.getElementById('thumbs');
+  const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const many = p.images.length > 1;
+
+  /* Keep the thumbnail strip and the "2 / 5" counter in step with the image */
+  const syncUI = () => {
     thumbs.forEach((t, k) => t.classList.toggle('is-active', k === current));
+    if (gcount) gcount.textContent = `${current + 1} / ${p.images.length}`;
+    const t = thumbs[current];
+    if (t && thumbRail.scrollWidth > thumbRail.clientWidth) {
+      thumbRail.scrollTo({ left: t.offsetLeft - (thumbRail.clientWidth - t.clientWidth) / 2, behavior: 'smooth' });
+    }
+  };
+
+  /* dir: 1 = next (slides in from the right), -1 = previous, 0 = cross-fade */
+  let swapTimer = null;
+  const show = (i, dir = 0) => {
+    current = (i + p.images.length) % p.images.length;
+    syncUI();
+    const src = Catalog.cdn(p.images[current], 1200);
+    clearTimeout(swapTimer);
+    gimg.style.transition = 'transform .2s ease, opacity .2s ease';
+    gimg.style.opacity = '0';
+    if (dir) gimg.style.transform = `translateX(${-dir * 28}%)`;
+    const next = new Image();
+    next.src = src;
+    const place = () => {
+      gimg.src = src;
+      gimg.style.transition = 'none';
+      if (dir) gimg.style.transform = `translateX(${dir * 28}%)`;
+      void gimg.offsetWidth;                       // commit the start position
+      gimg.style.transition = 'transform .3s cubic-bezier(.2,.7,.2,1), opacity .3s ease';
+      gimg.style.transform = dir ? 'translateX(0)' : '';
+      gimg.style.opacity = '1';
+      swapTimer = setTimeout(() => { gimg.style.transition = ''; gimg.style.transform = ''; }, 340);
+    };
+    const wait = new Promise(r => setTimeout(r, dir ? 190 : 0));
+    const loaded = new Promise(r => { next.onload = r; next.onerror = r; });
+    Promise.all([wait, loaded]).then(() => { if (Catalog.cdn(p.images[current], 1200) === src) place(); });
   };
   thumbs.forEach(t => {
     t.addEventListener('click', () => show(+t.dataset.i));
-    t.addEventListener('mouseenter', () => show(+t.dataset.i));
+    if (canHover) t.addEventListener('mouseenter', () => show(+t.dataset.i));
   });
 
-  /* Hover zoom follows the pointer */
-  gmain.addEventListener('mousemove', e => {
-    const r = gmain.getBoundingClientRect();
-    gimg.style.transformOrigin = `${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`;
-  });
-  gmain.addEventListener('mouseenter', () => gmain.classList.add('is-zoom'));
-  gmain.addEventListener('mouseleave', () => { gmain.classList.remove('is-zoom'); gimg.style.transformOrigin = 'center'; });
+  /* Hover zoom follows the pointer — mouse only. On a phone a tap fires
+     mouseenter too, which left the photo stuck zoomed in. */
+  if (canHover) {
+    gmain.addEventListener('mousemove', e => {
+      const r = gmain.getBoundingClientRect();
+      gimg.style.transformOrigin = `${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`;
+    });
+    gmain.addEventListener('mouseenter', () => gmain.classList.add('is-zoom'));
+    gmain.addEventListener('mouseleave', () => { gmain.classList.remove('is-zoom'); gimg.style.transformOrigin = 'center'; });
+  } else {
+    const hint = document.getElementById('gmain-hint');
+    if (hint) hint.textContent = many ? 'Swipe · tap to expand' : 'Tap to expand';
+  }
+
+  /* Touch swipe: the photo follows the finger, then slides to the next/previous.
+     Returns true from the handler set when a swipe just happened, so the tap
+     that ends it does not also open the lightbox. */
+  let swipedAt = 0;
+  const addSwipe = (el, onMove, onEnd) => {
+    let sx = 0, sy = 0, dx = 0, lock = null, on = false;
+    el.addEventListener('touchstart', e => {
+      if (e.touches.length !== 1) { on = false; return; }
+      on = true; lock = null; dx = 0;
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+    }, { passive: true });
+    el.addEventListener('touchmove', e => {
+      if (!on) return;
+      dx = e.touches[0].clientX - sx;
+      const dy = e.touches[0].clientY - sy;
+      if (!lock && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) lock = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+      if (lock === 'x') { if (e.cancelable) e.preventDefault(); onMove(dx); }
+    }, { passive: false });
+    const end = () => {
+      if (!on) return;
+      on = false;
+      const go = lock === 'x' && Math.abs(dx) > Math.min(60, el.clientWidth * .16);
+      if (lock === 'x') swipedAt = Date.now();
+      onEnd(go ? (dx < 0 ? 1 : -1) : 0);
+    };
+    el.addEventListener('touchend', end);
+    el.addEventListener('touchcancel', end);
+  };
+  if (many) {
+    addSwipe(gmain,
+      dx => { clearTimeout(swapTimer); gimg.style.transition = 'none'; gimg.style.transform = `translateX(${dx}px)`; },
+      dir => {
+        if (dir) return show(current + dir, dir);
+        gimg.style.transition = 'transform .25s ease';
+        gimg.style.transform = 'translateX(0)';
+        swapTimer = setTimeout(() => { gimg.style.transition = ''; gimg.style.transform = ''; }, 270);
+      });
+  }
 
   /* Lightbox */
   const lb = document.getElementById('lightbox');
@@ -195,12 +273,22 @@
     document.body.classList.add('no-scroll');
   };
   const closeLB = () => { lb.classList.remove('is-open'); document.body.classList.remove('no-scroll'); };
-  gmain.addEventListener('click', openLB);
+  gmain.addEventListener('click', () => { if (Date.now() - swipedAt > 400) openLB(); });
   lb.addEventListener('click', e => {
     if (e.target.closest('[data-lb-close]') || e.target === lb) return closeLB();
     if (e.target.closest('[data-lb-prev]')) { show(current - 1); lbImg.src = Catalog.cdn(p.images[current], 1800); }
     if (e.target.closest('[data-lb-next]')) { show(current + 1); lbImg.src = Catalog.cdn(p.images[current], 1800); }
   });
+  if (many) {
+    /* The same swipe inside the full-screen view */
+    addSwipe(lb,
+      dx => { lbImg.style.transition = 'none'; lbImg.style.transform = `translateX(${dx}px)`; },
+      dir => {
+        lbImg.style.transition = 'transform .25s ease';
+        lbImg.style.transform = '';
+        if (dir) { show(current + dir); lbImg.src = Catalog.cdn(p.images[current], 1800); }
+      });
+  }
   document.addEventListener('keydown', e => {
     if (!lb.classList.contains('is-open')) return;
     if (e.key === 'Escape') closeLB();

@@ -1707,6 +1707,17 @@ h1, h2, h3 {
   transition: opacity var(--t-base);
 }
 .gmain.is-zoom .gmain__hint { opacity: 0; }
+/* Let the page scroll vertically from the photo, but hand sideways drags to the swipe */
+.gmain, .lightbox { touch-action: pan-y; }
+.gmain img { -webkit-user-drag: none; user-select: none; }
+.gmain__count {
+  position: absolute; bottom: 14px; left: 14px; z-index: 2;
+  padding: 7px 12px; border-radius: var(--r-pill);
+  background: var(--snow-80); backdrop-filter: blur(8px);
+  font-size: .6875rem; font-weight: 600; letter-spacing: .08em; color: var(--ink-70);
+  font-variant-numeric: tabular-nums;
+}
+@media (hover: none) { .gmain { cursor: default; } }
 
 .buybox { position: sticky; top: calc(var(--header-h) + 20px); display: grid; gap: 20px; }
 .buybox__head { display: grid; gap: 10px; }
