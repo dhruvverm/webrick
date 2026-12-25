@@ -32,6 +32,31 @@ export const projects = [
     link: 'https://ratedr.in',
   },
   {
+    id: 'vedera',
+    name: 'VedEra',
+    category: 'E-commerce',
+    tagline: 'A Shopify store for a D2C brand of backpacks, slings, sleeves and bottles.',
+    description:
+      'VedEra makes waterproof backpacks, slings, laptop sleeves and insulated bottles for people who travel. We redesigned the storefront from the home page to the bag and rebuilt it as a custom Shopify theme the team can edit without a developer.',
+    challenge:
+      'The brand had strong products and real five-star reviews, but a stock template that looked like every other store and gave shoppers little reason to trust a new name.',
+    solution:
+      'A custom Shopify theme with a trail-themed design, swipeable product galleries, verified customer reviews on every product, a bag drawer that tracks progress to free shipping, a wishlist, and structured data for search engines.',
+    results: [
+      { value: '40', label: 'Theme sections, all editable in Shopify' },
+      { value: '20', label: 'Verified customer reviews built in' },
+      { value: 'Custom', label: 'Bag drawer with a free-shipping trail' },
+    ],
+    tech: ['Shopify', 'Liquid', 'JavaScript'],
+    services: ['E-Commerce', 'UI/UX'],
+    year: '2026',
+    duration: null,
+    mockup: 'storefront',
+    hue: 150,
+    image: '/work/vedera.webp',
+    link: 'https://www.webrick.in/preview/vedera/',
+  },
+  {
     id: 'meridian',
     name: 'Meridian',
     category: 'Business Website',
